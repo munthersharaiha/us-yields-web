@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>US Treasury Yields Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="page-glow"></div>
+    <header class="hero">
+      <div>
+        <p class="eyebrow">US Rates Monitor</p>
+        <h1>US Treasury Yields</h1>
+        <p class="subtitle">Weekly curve, spreads, and history powered by FRED data.</p>
+      </div>
+      <div class="status-card">
+        <div>
+          <p class="label">Latest week</p>
+          <p class="value" id="latest-week">Loading...</p>
+        </div>
+        <div>
+          <p class="label">Data refresh</p>
+          <p class="value" id="data-refresh">Loading...</p>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="summary" role="tab">Summary</button>
+      <button class="tab" data-tab="spread" role="tab">Spread Analysis</button>
+      <button class="tab" data-tab="curve" role="tab">Curve Analysis</button>
+      <button class="tab" data-tab="series" role="tab">Series Explorer</button>
+    </nav>
+
+    <main>
+      <section id="summary" class="panel active" role="tabpanel">
+        <div class="panel-header">
+          <h2>Market Summary</h2>
+          <p>Current yields and week-over-week changes across the curve.</p>
+        </div>
+        <div class="grid two-col">
+          <div class="card">
+            <div class="card-header">
+              <h3>Current Yield Snapshot</h3>
+              <p class="muted">Weekly changes vs. WoW, MoM, QoQ, YoY.</p>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="summary-table">
+                <thead>
+                  <tr>
+                    <th>Series</th>
+                    <th>Current Yield %</th>
+                    <th>WoW</th>
+                    <th>MoM</th>
+                    <th>QoQ</th>
+                    <th>YoY</th>
+                    <th>Implied Inflation</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Curve History</h3>
+              <p class="muted">Latest 33 weeks across all maturities.</p>
+            </div>
+            <div class="table-wrap wide">
+              <table class="data-table" id="snapshot-table">
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="spread" class="panel" role="tabpanel">
+        <div class="panel-header">
+          <h2>Spread Analysis</h2>
+          <p>Compare two maturities and track the historical spread.</p>
+        </div>
+        <div class="card">
+          <div class="controls">
+            <div class="control">
+              <label for="spread-left">Maturity A</label>
+              <select id="spread-left"></select>
+            </div>
+            <div class="control">
+              <label for="spread-right">Maturity B</label>
+              <select id="spread-right"></select>
+            </div>
+            <div class="metric">
+              <p class="label">Latest Spread</p>
+              <p class="value" id="spread-latest">--</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="spread-chart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section id="curve" class="panel" role="tabpanel">
+        <div class="panel-header">
+          <h2>Curve Analysis</h2>
+          <p>Compare two weekly curves side by side for nominal and TIPS.</p>
+        </div>
+        <div class="grid two-col">
+          <div class="card">
+            <div class="card-header">
+              <h3>Nominal Curve</h3>
+              <p class="muted">Select two weeks to compare.</p>
+            </div>
+            <div class="slider-group">
+              <div class="slider-control">
+                <label>Curve A</label>
+                <input id="nominal-slider-a" type="range" min="0" max="1" value="0" />
+                <span id="nominal-date-a" class="muted"></span>
+              </div>
+              <div class="slider-control">
+                <label>Curve B</label>
+                <input id="nominal-slider-b" type="range" min="0" max="1" value="260" />
+                <span id="nominal-date-b" class="muted"></span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="nominal-curve"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>TIPS Curve</h3>
+              <p class="muted">Real yield curve comparison.</p>
+            </div>
+            <div class="slider-group">
+              <div class="slider-control">
+                <label>Curve A</label>
+                <input id="tips-slider-a" type="range" min="0" max="1" value="0" />
+                <span id="tips-date-a" class="muted"></span>
+              </div>
+              <div class="slider-control">
+                <label>Curve B</label>
+                <input id="tips-slider-b" type="range" min="0" max="1" value="260" />
+                <span id="tips-date-b" class="muted"></span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="tips-curve"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="series" class="panel" role="tabpanel">
+        <div class="panel-header">
+          <h2>Series Explorer</h2>
+          <p>Choose a maturity to see the full history and recent window.</p>
+        </div>
+        <div class="card">
+          <div class="controls">
+            <div class="control">
+              <label for="series-select">Series</label>
+              <select id="series-select"></select>
+            </div>
+            <div class="metric">
+              <p class="label">Latest Yield</p>
+              <p class="value" id="series-latest">--</p>
+            </div>
+          </div>
+          <div class="grid two-col">
+            <div>
+              <h4 class="chart-title">Historical</h4>
+              <div class="chart-wrap">
+                <canvas id="series-history"></canvas>
+              </div>
+            </div>
+            <div>
+              <h4 class="chart-title">Recent Window</h4>
+              <div class="chart-wrap">
+                <canvas id="series-window"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Source: Federal Reserve Economic Data (FRED) via St. Louis Fed.</p>
+      <p class="muted" id="cache-status">Loading data...</p>
+    </footer>
+  </body>
+</html>
